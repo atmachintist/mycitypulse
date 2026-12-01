@@ -1,45 +1,25 @@
 # MyCityPulse
 
-**A citizen-first guide to everyday urban public services in India.**
+Your city, made easier. A city-agnostic homepage with Ahmedabad as the first city.
 
-MyCityPulse helps a resident describe a local problem, prepare a clear grievance draft, find a verified official channel where available, and understand how city governance works.
+## Run it
 
-## What the current release actually does
-
-- **Homepage** at `/`: problem-first journeys and clearly stated service limitations.
-- **Get civic help** at `/help`: six basic categories, free-text description, city, neighbourhood, optional landmark and DIGIPIN, editable complaint draft and copy-to-clipboard.
-- **Verified handoff for Ahmedabad**: direct links to the official AMC CCRS portal, including public tracking link. We cannot verify responsibility for every ward, asset, service or private site, so citizens must check jurisdiction.
-- **How it works** at `/how-it-works`: explains prepared vs officially filed vs resolved complaints and answers privacy questions.
-- **Know your city** at `/know-your-city`: an introductory guide to mayors, commissioners, wards, other authorities, and the 74th Amendment; links to primary sources and Nāgrika's Governance Series.
-- **Saved notes** at `/saved`: entirely optional browser-local records, including a user-entered official acknowledgment and filing date.
-- English default; Gujarati and Marathi interface options. Other languages can be requested by email.
-
-**Not implemented:** Filing directly with any public authority, verified automatic jurisdiction matching, municipal back-office integration, official complaint-status sync, SLA guarantees, user accounts, location geocoding, or backend uploads. Do not claim these features exist.
-
-## Developer setup
-
-```sh
+```
 npm install
 npm run dev
-npm run build
 ```
 
-The app is React 19 + Vite. The *only active frontend entrypoint* is `src/main.jsx`, which imports `src/v1/App.jsx`. Its locale and source data live in `src/v1/content.js`, and styles in `src/v1/styles.css`.
+`npm run build` writes the site to `dist/`. Vercel builds and serves it from this repo.
 
-Legacy code and previously explored concepts remain in repository history and inactive directories solely for recovery. They do not render or bundle in V1.
+## What's in it
 
-## Deployment and domain
+- `src/main.js`: the pages (home, city page, stop finder), with history routing.
+- `src/i18n.js`: English, Hindi and Gujarati text.
+- `src/cities/`: city data. Ahmedabad's Metro follows GMRC's station list. AMTS and BRTS come from a volunteer-made GTFS feed and are shown as unofficial, with the feed's date.
+- `tools/gtfs_extract.py`: turns that feed into `src/cities/ahmedabad-buses.js`.
+- `api/city-request.js` and `supabase/city_requests.sql`: saving "Request your city" to Supabase.
 
-Vercel project `mycitypulse` (team `atmachintists-projects`) deploys the `dist` directory. The public domain `mycitypulse.in` may **not** resolve to this Vercel project while the external DNS at the registrar still points to the older ChatGPT Sites host.
+## Switches (set as Vercel environment variables, then redeploy)
 
-Before cutover, check **Vercel → Project → Settings → Domains** for the exact recommended values. Only adjust website A/CNAME records at the registrar. Never remove or modify email MX/TXT/SPF/DKIM records to perform a website migration. Domain routing changes require separate real-world verification.
-
-## Responsible product boundaries
-
-- Independent from government; identify official portals as external services.
-- No private data is sent to MyCityPulse servers by the complaint draft flow.
-- A locally saved record is not an official government acknowledgement.
-- A reference and filing date are self-recorded, not verified.
-- A follow-up estimate based on weekdays is a personal reminder only.
-- Never claim that a suggested service area proves asset ownership or official jurisdiction.
-- Use public primary sources and clearly attribute Nāgrika's independent research.
+- `VITE_CITY_REQUESTS=api` shows the Request your city card. It also needs `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`, and the table from `supabase/city_requests.sql`. Without these the card stays hidden, so the page never offers a form that saves nowhere.
+- The feature wishlist and per-stop notes only run in the claude.ai preview for now, and stay hidden on the live site.
